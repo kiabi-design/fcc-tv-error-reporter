@@ -6,12 +6,14 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import java.io.File
-import java.io.FileOutputStream
-import java.io.OutputStreamWriter
+import java.io.FileWriter
+import java.io.PrintWriter
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+import java.nio.file.StandardOpenOption
 
 /**
  * Background service that collects uncaught exceptions and runtime errors
@@ -76,27 +78,36 @@ class ErrorCollectorService : Service() {
         val reports = getAllReports()
         if (reports.isEmpty()) return null
         val file = File(logDir, "fcc_tv_error_report_${System.currentTimeMillis()}.txt")
-        FileOutputStream(file).use { fos ->
-            OutputStreamWriter(fos, StandardCharsets.UTF_8).use { out ->
-                out.write("FCC TV Error Report - ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())}\n")
-                out.write("=" * 60 + "\n\n")
-                for (r in reports) {
-                    out.write(r.toLine())
-                    out.write("\n" + "-" * 40 + "\n")
-                }
-            }
+        val sb = StringBuilder()
+        sb.append("FCC TV Error Report - ")
+        sb.append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()))
+        sb.append("\n")
+        sb.append("=" * 60)
+        sb.append("\n\n")
+        for (r in reports) {
+            sb.append(r.toLine())
+            sb.append("\n")
+            sb.append("-" * 40)
+            sb.append("\n")
         }
+        Files.write(
+            file.toPath(),
+            sb.toString().toByteArray(StandardCharsets.UTF_8),
+            StandardOpenOption.CREATE,
+            StandardOpenOption.WRITE,
+            StandardOpenOption.TRUNCATE_EXISTING
+        )
         return file
     }
 
     private fun flushToDisk(report: ErrorReport) {
         try {
             val file = File(logDir, "pending_errors.log")
-            FileOutputStream(file, true).use { fos ->
-                OutputStreamWriter(fos, StandardCharsets.UTF_8).use { out ->
-                    out.write(report.toLine())
-                    out.write("\n" + "=" * 40 + "\n")
-                }
+            PrintWriter(FileWriter(file, true)).use { out ->
+                out.write(report.toLine())
+                out.write("\n")
+                out.write("=" * 40)
+                out.write("\n")
             }
         } catch (e: Exception) {
             Log.e("FccTvErrorReporter", "Failed to flush error to disk", e)
