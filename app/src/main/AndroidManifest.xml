@@ -13,7 +13,6 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@mipmap/ic_launcher"
         android:label="FCC TV Error Reporter"
         android:theme="@style/Theme.FccTv"
         android:supportsRtl="true">
