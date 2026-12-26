@@ -11,9 +11,6 @@ import java.io.PrintWriter
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ConcurrentLinkedQueue
-import java.nio.charset.StandardCharsets
-import java.nio.file.Files
-import java.nio.file.StandardOpenOption
 
 /**
  * Background service that collects uncaught exceptions and runtime errors
@@ -78,25 +75,19 @@ class ErrorCollectorService : Service() {
         val reports = getAllReports()
         if (reports.isEmpty()) return null
         val file = File(logDir, "fcc_tv_error_report_${System.currentTimeMillis()}.txt")
-        val sb = StringBuilder()
-        sb.append("FCC TV Error Report - ")
-        sb.append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()))
-        sb.append("\n")
-        sb.append("=" * 60)
-        sb.append("\n\n")
-        for (r in reports) {
-            sb.append(r.toLine())
-            sb.append("\n")
-            sb.append("-" * 40)
-            sb.append("\n")
+        PrintWriter(FileWriter(file, false)).use { out ->
+            out.write("FCC TV Error Report - ")
+            out.write(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()))
+            out.write("\n")
+            out.write("=" * 60)
+            out.write("\n\n")
+            for (r in reports) {
+                out.write(r.toLine())
+                out.write("\n")
+                out.write("-" * 40)
+                out.write("\n")
+            }
         }
-        Files.write(
-            file.toPath(),
-            sb.toString().toByteArray(StandardCharsets.UTF_8),
-            StandardOpenOption.CREATE,
-            StandardOpenOption.WRITE,
-            StandardOpenOption.TRUNCATE_EXISTING
-        )
         return file
     }
 
