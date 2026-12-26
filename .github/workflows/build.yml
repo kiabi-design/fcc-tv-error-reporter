@@ -23,6 +23,12 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 12266719
+          packages: platform-tools
+
+      - name: Accept Android SDK licenses non-interactively
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
 
       - name: Install Gradle
         run: |
@@ -30,10 +36,6 @@ jobs:
           unzip -qq gradle-8.2-bin.zip
           echo "GRADLE_HOME=$PWD/gradle-8.2" >> $GITHUB_ENV
           echo "$PWD/gradle-8.2/bin" >> $GITHUB_PATH
-
-      - name: Accept SDK licenses
-        run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
 
       - name: Build release APK
         run: gradle :app:assembleRelease
