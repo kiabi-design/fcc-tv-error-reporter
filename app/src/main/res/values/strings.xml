@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">FCC TV Error Reporter</string>
+    <string name="title_main">Отчёт об ошибках TV</string>
+    <string name="btn_collect">Собрать отчёт</string>
+    <string name="btn_send">Отправить лог</string>
+    <string name="status_idle">Готов к сбору</string>
+    <string name="status_collecting">Сбор ошибок…</string>
+    <string name="status_sent">Отчёт отправлен</string>
+    <string name="error_title">Заголовок ошибки</string>
+    <string name="error_description">Описание</string>
+    <string name="logs_header">Логи ошибок</string>
+    <string name="no_logs">Нет записанных ошибок</string>
+    <string name="log_format">[%1$s] %2$s: %3$s</string>
+    <string name="crash_section">Последние сбои</string>
+</resources>

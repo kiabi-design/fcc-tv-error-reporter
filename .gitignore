@@ -1,0 +1,12 @@
+*.apk
+*.aab
+.gradle/
+build/
+captures/
+*.iml
+.idea/
+local.properties
+*.keystore
+*.jks
+.DS_Store
+gradle-*-bin.zip
