@@ -9,6 +9,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.nio.charset.StandardCharsets
 
 /**
  * Background service that collects uncaught exceptions and runtime errors
@@ -19,8 +20,8 @@ class ErrorCollectorService : Service() {
     private val logs = ConcurrentLinkedQueue<ErrorReport>()
     private val logDir: File by lazy {
         val ext = externalCacheDir ?: cacheDir
-        File(ext, "error_reports")
-    }.also { it.mkdirs() }
+        File(ext, "error_reports").apply { mkdirs() }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -73,7 +74,7 @@ class ErrorCollectorService : Service() {
         val reports = getAllReports()
         if (reports.isEmpty()) return null
         val file = File(logDir, "fcc_tv_error_report_${System.currentTimeMillis()}.txt")
-        file.bufferedWriter().use { out ->
+        file.bufferedWriter(StandardCharsets.UTF_8).use { out ->
             out.write("FCC TV Error Report - ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())}\n")
             out.write("=" * 60 + "\n\n")
             for (r in reports) {
@@ -87,7 +88,7 @@ class ErrorCollectorService : Service() {
     private fun flushToDisk(report: ErrorReport) {
         try {
             val file = File(logDir, "pending_errors.log")
-            file.bufferedWriter(java.io.FileWriter(file, true)).use { out ->
+            file.bufferedWriter(StandardCharsets.UTF_8).use { out ->
                 out.write(report.toLine())
                 out.write("\n" + "=" * 40 + "\n")
             }
