@@ -28,7 +28,7 @@ class MainActivity : AppCompatActivity() {
         serviceIntent = Intent(this, ErrorCollectorService::class.java)
         startService(serviceIntent)
 
-        val container: LinearLayout = findViewById(R.id.container)
+        val container = findViewById<LinearLayout>(R.id.container)
 
         val cards = listOf(
             ActionCard("collect", getString(R.string.btn_collect), "Собрать текущие ошибки и сбои", R.color.colorAccent),
@@ -47,7 +47,7 @@ class MainActivity : AppCompatActivity() {
             btn.setTag(card.id)
             btn.isFocusable = true
             btn.isClickable = true
-            btn.focusableInTouchMode = true
+            btn.isFocusableInTouchMode = true
 
             btn.setOnClickListener {
                 onCardClicked(card.id)

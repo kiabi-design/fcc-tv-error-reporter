@@ -6,6 +6,8 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import java.io.File
+import java.io.FileOutputStream
+import java.io.OutputStreamWriter
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -74,12 +76,14 @@ class ErrorCollectorService : Service() {
         val reports = getAllReports()
         if (reports.isEmpty()) return null
         val file = File(logDir, "fcc_tv_error_report_${System.currentTimeMillis()}.txt")
-        file.bufferedWriter(StandardCharsets.UTF_8).use { out ->
-            out.write("FCC TV Error Report - ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())}\n")
-            out.write("=" * 60 + "\n\n")
-            for (r in reports) {
-                out.write(r.toLine())
-                out.write("\n" + "-" * 40 + "\n")
+        FileOutputStream(file).use { fos ->
+            OutputStreamWriter(fos, StandardCharsets.UTF_8).use { out ->
+                out.write("FCC TV Error Report - ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())}\n")
+                out.write("=" * 60 + "\n\n")
+                for (r in reports) {
+                    out.write(r.toLine())
+                    out.write("\n" + "-" * 40 + "\n")
+                }
             }
         }
         return file
@@ -88,9 +92,11 @@ class ErrorCollectorService : Service() {
     private fun flushToDisk(report: ErrorReport) {
         try {
             val file = File(logDir, "pending_errors.log")
-            file.bufferedWriter(StandardCharsets.UTF_8).use { out ->
-                out.write(report.toLine())
-                out.write("\n" + "=" * 40 + "\n")
+            FileOutputStream(file, true).use { fos ->
+                OutputStreamWriter(fos, StandardCharsets.UTF_8).use { out ->
+                    out.write(report.toLine())
+                    out.write("\n" + "=" * 40 + "\n")
+                }
             }
         } catch (e: Exception) {
             Log.e("FccTvErrorReporter", "Failed to flush error to disk", e)
